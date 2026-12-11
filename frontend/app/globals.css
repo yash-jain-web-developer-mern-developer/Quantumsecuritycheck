@@ -1,0 +1,16 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: dark; }
+body {
+  background: #070d1f;
+  background-image: radial-gradient(1200px 500px at 50% -10%, rgba(124, 108, 255, 0.22), transparent 60%);
+  background-repeat: no-repeat;
+  color: #e6e9f5;
+}
+.card { @apply rounded-2xl border border-edge bg-panel/80; }
+.btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 font-semibold transition disabled:cursor-not-allowed disabled:opacity-50; }
+.btn-primary { @apply btn bg-accent text-white hover:brightness-110; }
+.btn-ghost { @apply btn border border-edge text-slate-200 hover:bg-white/5; }
+.blur-lock { filter: blur(5px); user-select: none; pointer-events: none; }

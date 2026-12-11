@@ -1,0 +1,17 @@
+# Render Blueprint. Use the Starter plan or higher: free instances sleep, which breaks in-flight scans.
+services:
+  - type: web
+    name: pqc-scanner-api
+    runtime: docker
+    rootDir: backend
+    plan: starter
+    healthCheckPath: /api/health
+    envVars:
+      - { key: ENV, value: production }
+      - { key: FRONTEND_URL, sync: false }          # https://your-app.vercel.app
+      - { key: DATABASE_URL, sync: false }          # Supabase connection string
+      - { key: STRIPE_SECRET_KEY, sync: false }
+      - { key: STRIPE_WEBHOOK_SECRET, sync: false }
+      - { key: RAZORPAY_KEY_ID, sync: false }
+      - { key: RAZORPAY_KEY_SECRET, sync: false }
+      - { key: RAZORPAY_WEBHOOK_SECRET, sync: false }
