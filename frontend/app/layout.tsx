@@ -24,8 +24,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </header>
         {children}
         <footer className="mx-auto max-w-6xl px-5 py-12 text-xs text-slate-500">
-          Automated, external, point-in-time assessment of publicly reachable TLS endpoints. Not a substitute for a full
-          cryptographic audit. Only scan domains you own or are authorised to assess.
+          <p>
+            Automated, external, point-in-time assessment of publicly reachable TLS endpoints. Not a substitute for a full
+            cryptographic audit. Only scan domains you own or are authorised to assess.
+          </p>
+          <nav className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
+            <Link href="/terms" className="hover:text-slate-300">Terms of Service</Link>
+            <Link href="/privacy" className="hover:text-slate-300">Privacy Policy</Link>
+            <Link href="/refund" className="hover:text-slate-300">Refund &amp; Cancellation</Link>
+          </nav>
         </footer>
       </body>
     </html>

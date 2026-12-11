@@ -116,7 +116,10 @@ export default function PricingModal({
           </button>
         )}
         <p className="mt-3 text-center text-xs text-slate-500">
-          One-time payment, no subscription. Report unlocks as soon as the payment is confirmed.
+          One-time payment, no subscription. Report unlocks as soon as the payment is confirmed. By paying you agree to
+          the <a href="/terms" target="_blank" rel="noopener" className="underline hover:text-slate-300">Terms</a>,{" "}
+          <a href="/privacy" target="_blank" rel="noopener" className="underline hover:text-slate-300">Privacy Policy</a> and{" "}
+          <a href="/refund" target="_blank" rel="noopener" className="underline hover:text-slate-300">Refund Policy</a>.
         </p>
       </div>
     </div>
