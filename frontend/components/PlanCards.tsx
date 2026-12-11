@@ -5,6 +5,18 @@ export type Currency = "inr" | "usd";
 export const fmt = (plan: { inr: number; usd: number }, cur: Currency) =>
   cur === "inr" ? `₹${plan.inr.toLocaleString("en-IN")}` : `$${plan.usd}`;
 
+/** Currency to show first. If only one payment provider is configured, use the
+ *  currency it can charge; otherwise guess from the visitor's timezone. */
+export function defaultCurrency(providers?: AppConfig["providers"]): Currency {
+  if (providers && providers.razorpay && !providers.stripe) return "inr";
+  if (providers && providers.stripe && !providers.razorpay) return "usd";
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    if (/^Asia\/(Kolkata|Calcutta)$/.test(tz)) return "inr";
+  } catch {}
+  return "usd";
+}
+
 const FEATURES: Record<string, string[]> = {
   free: ["Root domain + 3 subdomains", "Basic A–F quantum readiness score", "Risk summary for every endpoint"],
   pass: [

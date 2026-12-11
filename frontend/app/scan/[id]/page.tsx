@@ -7,7 +7,7 @@ import ScoreGauge from "@/components/ScoreGauge";
 import EndpointTable from "@/components/EndpointTable";
 import RemediationDrawer from "@/components/RemediationDrawer";
 import PricingModal from "@/components/PricingModal";
-import type { Currency } from "@/components/PlanCards";
+import { defaultCurrency, type Currency } from "@/components/PlanCards";
 
 const VERDICT: Record<string, string> = {
   A: "Excellent - quantum-ready.",
@@ -42,11 +42,8 @@ export default function ScanPage() {
 
   // initial: config, currency default, stripe return handling
   useEffect(() => {
-    api<AppConfig>("/api/config").then(setCfg).catch(() => {});
-    try {
-      if (Intl.DateTimeFormat().resolvedOptions().timeZone?.startsWith("Asia/Calcutta") ||
-          Intl.DateTimeFormat().resolvedOptions().timeZone === "Asia/Kolkata") setCur("inr");
-    } catch {}
+    setCur(defaultCurrency());
+    api<AppConfig>("/api/config").then((c) => { setCfg(c); setCur(defaultCurrency(c.providers)); }).catch(() => {});
     const q = new URLSearchParams(window.location.search);
     const sid = q.get("session_id");
     if (q.get("paid") === "stripe" && sid) {

@@ -1,14 +1,14 @@
 "use client";
 import { useEffect, useState } from "react";
 import { api, AppConfig } from "@/lib/api";
-import PlanCards, { Currency } from "./PlanCards";
+import PlanCards, { Currency, defaultCurrency } from "./PlanCards";
 
 export default function PricingSection() {
   const [cfg, setCfg] = useState<AppConfig | null>(null);
   const [cur, setCur] = useState<Currency>("usd");
   useEffect(() => {
-    api<AppConfig>("/api/config").then(setCfg).catch(() => {});
-    try { if (Intl.DateTimeFormat().resolvedOptions().timeZone?.match(/Asia\/(Kolkata|Calcutta)/)) setCur("inr"); } catch {}
+    setCur(defaultCurrency());
+    api<AppConfig>("/api/config").then((c) => { setCfg(c); setCur(defaultCurrency(c.providers)); }).catch(() => {});
   }, []);
   return (
     <section id="pricing" className="mx-auto max-w-6xl px-5 py-16">
