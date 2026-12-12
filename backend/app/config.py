@@ -27,6 +27,9 @@ STRIPE_WEBHOOK_SECRET = os.getenv("STRIPE_WEBHOOK_SECRET", "")
 RAZORPAY_KEY_ID = os.getenv("RAZORPAY_KEY_ID", "")
 RAZORPAY_KEY_SECRET = os.getenv("RAZORPAY_KEY_SECRET", "")
 RAZORPAY_WEBHOOK_SECRET = os.getenv("RAZORPAY_WEBHOOK_SECRET", "")
+# Set to "true" only after International Payments is activated in the Razorpay dashboard.
+# It lets the $ option charge in USD through Razorpay (otherwise only INR is offered there).
+RAZORPAY_INTERNATIONAL = os.getenv("RAZORPAY_INTERNATIONAL", "").strip().lower() in ("1", "true", "yes")
 
 # Plans. Only "pass" is sellable today; the monitoring tiers need weekly
 # re-scans + alerting which are not built yet.

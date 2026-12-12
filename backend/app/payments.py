@@ -1,13 +1,17 @@
-"""Stripe (global, USD) and Razorpay (India, INR) checkout + verification."""
+"""Stripe (global, USD) and Razorpay (INR, and USD when International Payments is enabled)
+checkout + verification."""
 import stripe
 
 from . import config, db
 
 
 def providers_available() -> dict:
+    razorpay = bool(config.RAZORPAY_KEY_ID and config.RAZORPAY_KEY_SECRET)
     return {
         "stripe": bool(config.STRIPE_SECRET_KEY),
-        "razorpay": bool(config.RAZORPAY_KEY_ID and config.RAZORPAY_KEY_SECRET),
+        "razorpay": razorpay,
+        # USD through Razorpay only when the operator confirmed International Payments is on
+        "razorpay_usd": razorpay and config.RAZORPAY_INTERNATIONAL,
         "mock": not config.IS_PROD,
     }
 
@@ -25,8 +29,11 @@ def _razorpay():
 
 
 # ----------------------------------------------------------------- creation
-def create_checkout(scan: dict, plan_id: str, provider: str) -> dict:
+def create_checkout(scan: dict, plan_id: str, provider: str, currency: str = "inr") -> dict:
     plan = _plan(plan_id)
+    currency = (currency or "inr").lower()
+    if currency not in ("inr", "usd"):
+        raise ValueError("Unsupported currency.")
     scan_id, domain = scan["id"], scan["domain"]
 
     if provider == "stripe":
@@ -53,14 +60,22 @@ def create_checkout(scan: dict, plan_id: str, provider: str) -> dict:
     if provider == "razorpay":
         if not (config.RAZORPAY_KEY_ID and config.RAZORPAY_KEY_SECRET):
             raise ValueError("Razorpay is not configured.")
-        amount = plan["inr"] * 100
-        order = _razorpay().order.create({
-            "amount": amount, "currency": "INR", "receipt": scan_id[:40], "payment_capture": 1,
-            "notes": {"scan_id": scan_id, "plan": plan_id, "domain": domain},
-        })
+        if currency == "usd" and not config.RAZORPAY_INTERNATIONAL:
+            raise ValueError("Dollar payments are not enabled yet. Please pay in INR.")
+        amount = plan[currency] * 100  # paise or cents
+        try:
+            order = _razorpay().order.create({
+                "amount": amount, "currency": currency.upper(), "receipt": scan_id[:40], "payment_capture": 1,
+                "notes": {"scan_id": scan_id, "plan": plan_id, "domain": domain, "currency": currency},
+            })
+        except Exception:
+            if currency == "usd":  # most likely International Payments is not active on the account
+                raise ValueError("Razorpay could not start a dollar payment. Please pay in INR or contact support.")
+            raise
         return {
             "provider": "razorpay", "key_id": config.RAZORPAY_KEY_ID, "order_id": order["id"],
-            "amount": amount, "currency": "INR", "name": plan["name"], "description": f"CBOM + PDF report for {domain}",
+            "amount": amount, "currency": currency.upper(), "name": plan["name"],
+            "description": f"CBOM + PDF report for {domain}",
         }
 
     if provider == "mock" and not config.IS_PROD:
@@ -118,10 +133,16 @@ def _fulfil_razorpay_order(order_id: str, payment_id: str, email: str | None) ->
     order = _razorpay().order.fetch(order_id)
     notes = order.get("notes") or {}
     plan = config.PLANS.get(notes.get("plan", ""))
-    if order.get("status") != "paid" or not plan or order.get("amount_paid") != plan["inr"] * 100:
+    currency = (notes.get("currency") or "inr").lower()  # orders made before USD support are INR
+    if currency not in ("inr", "usd") or not plan:
+        return False
+    # the order itself (not just our notes) must be in the currency we expect, for the full price
+    if (order.get("currency") or "INR").lower() != currency:
+        return False
+    if order.get("status") != "paid" or order.get("amount_paid") != plan[currency] * 100:
         return False
     return _fulfil("razorpay", payment_id, notes.get("scan_id"), notes.get("plan"), email,
-                   order.get("amount_paid"), "inr")
+                   order.get("amount_paid"), currency)
 
 
 def verify_razorpay_payment(scan_id: str, order_id: str, payment_id: str, signature: str) -> bool:

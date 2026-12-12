@@ -62,7 +62,7 @@ export default function Refund() {
 
       <Section title="5. How and when you are refunded">
         <p>
-          Approved refunds are issued to the original payment method through Stripe (USD) or Razorpay (INR). We initiate the
+          Approved refunds are issued to the original payment method through the payment provider you used (Razorpay or Stripe). We initiate the
           refund within 3 business days of approval. After that, banks and card networks usually take{" "}
           <b>5&ndash;10 business days</b> to show the money in your account; this part depends on your bank. Refunds are made
           in the currency you paid. When a refund is issued, access to the unlocked report for that scan may be withdrawn.

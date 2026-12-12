@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { api, AppConfig } from "@/lib/api";
-import { Currency, fmt } from "./PlanCards";
+import { Currency, fmt, providerFor, currencyAvailable } from "./PlanCards";
 
 declare global { interface Window { Razorpay?: any } }
 
@@ -26,8 +26,8 @@ export default function PricingModal({
   const [err, setErr] = useState("");
   const plan = cfg.plans.pass;
   const live = cfg.providers;
-  const provider = cur === "inr" ? "razorpay" : "stripe";
-  const available = live[provider];
+  const provider = providerFor(cur, live);
+  const available = currencyAvailable(cur, live);
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -39,7 +39,7 @@ export default function PricingModal({
     setBusy(true);
     setErr("");
     try {
-      const r = await api<any>("/api/checkout", { method: "POST", body: JSON.stringify({ scan_id: scanId, plan: "pass", provider: p }) });
+      const r = await api<any>("/api/checkout", { method: "POST", body: JSON.stringify({ scan_id: scanId, plan: "pass", provider: p, currency: cur }) });
       if (r.provider === "stripe") {
         window.location.href = r.url;
         return;
@@ -87,7 +87,7 @@ export default function PricingModal({
           {(["inr", "usd"] as Currency[]).map((c) => (
             <button key={c} onClick={() => setCur(c)}
               className={`rounded-md px-3 py-1 ${cur === c ? "bg-accent text-white" : "text-slate-300"}`}>
-              {c === "inr" ? "India · ₹ (Razorpay)" : "Global · $ (Stripe)"}
+              {c === "inr" ? "India · ₹ (UPI / cards)" : "International · $ (cards)"}
             </button>
           ))}
         </div>
@@ -108,7 +108,7 @@ export default function PricingModal({
         {err && <p className="mt-3 text-sm text-red-400" role="alert">{err}</p>}
 
         <button className="btn-primary mt-5 w-full" disabled={busy || !available} onClick={() => pay(provider)}>
-          {busy ? "Opening checkout…" : available ? `Pay ${fmt(plan, cur)} securely` : "Checkout unavailable for this region"}
+          {busy ? "Opening checkout…" : available ? `Pay ${fmt(plan, cur)} securely` : "This payment option is not available yet"}
         </button>
         {live.mock && (
           <button className="btn-ghost mt-2 w-full text-xs" disabled={busy} onClick={() => pay("mock")}>

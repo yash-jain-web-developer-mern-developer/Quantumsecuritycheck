@@ -54,6 +54,6 @@ export type Scan = {
 
 export type AppConfig = {
   plans: Record<string, { name: string; inr: number; usd: number; mode: string; available: boolean }>;
-  providers: { stripe: boolean; razorpay: boolean; mock: boolean };
+  providers: { stripe: boolean; razorpay: boolean; razorpay_usd?: boolean; mock: boolean };
   free_endpoints: number;
 };

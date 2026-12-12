@@ -5,11 +5,25 @@ export type Currency = "inr" | "usd";
 export const fmt = (plan: { inr: number; usd: number }, cur: Currency) =>
   cur === "inr" ? `₹${plan.inr.toLocaleString("en-IN")}` : `$${plan.usd}`;
 
-/** Currency to show first. If only one payment provider is configured, use the
- *  currency it can charge; otherwise guess from the visitor's timezone. */
+/** Which provider handles a currency: INR always goes through Razorpay; USD goes through
+ *  Stripe when configured, otherwise Razorpay (needs International Payments). */
+export function providerFor(cur: Currency, providers?: AppConfig["providers"]): "razorpay" | "stripe" {
+  if (cur === "inr") return "razorpay";
+  return providers?.stripe ? "stripe" : "razorpay";
+}
+
+export function currencyAvailable(cur: Currency, providers?: AppConfig["providers"]): boolean {
+  if (!providers) return false;
+  return cur === "inr" ? providers.razorpay : Boolean(providers.stripe || providers.razorpay_usd);
+}
+
+/** Currency to show first. If only one currency can actually be charged, use it;
+ *  otherwise guess from the visitor's timezone. */
 export function defaultCurrency(providers?: AppConfig["providers"]): Currency {
-  if (providers && providers.razorpay && !providers.stripe) return "inr";
-  if (providers && providers.stripe && !providers.razorpay) return "usd";
+  const inr = currencyAvailable("inr", providers);
+  const usd = currencyAvailable("usd", providers);
+  if (inr && !usd) return "inr";
+  if (usd && !inr) return "usd";
   try {
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
     if (/^Asia\/(Kolkata|Calcutta)$/.test(tz)) return "inr";

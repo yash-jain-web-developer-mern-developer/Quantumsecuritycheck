@@ -177,6 +177,7 @@ class CheckoutIn(BaseModel):
     scan_id: str
     plan: str = "pass"
     provider: str
+    currency: str = "inr"  # only used by razorpay ("inr" or "usd")
 
 
 @app.post("/api/checkout")
@@ -187,7 +188,7 @@ def checkout(body: CheckoutIn):
     if scan["unlocked"]:
         raise HTTPException(409, "Already unlocked")
     try:
-        return payments.create_checkout(scan, body.plan, body.provider)
+        return payments.create_checkout(scan, body.plan, body.provider, body.currency)
     except ValueError as e:
         raise HTTPException(400, str(e))
     except Exception:  # noqa: BLE001 - provider SDK errors

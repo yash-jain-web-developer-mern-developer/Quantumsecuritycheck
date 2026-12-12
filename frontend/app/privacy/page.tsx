@@ -35,7 +35,7 @@ export default function Privacy() {
 
       <Section title="2. Payments">
         <p>
-          Payments are processed by <b>Stripe</b> (USD) and <b>Razorpay</b> (INR). Your card, UPI, net-banking or other
+          Payments are processed by <b>Razorpay</b> (INR and USD) and, where offered, <b>Stripe</b>. Your card, UPI, net-banking or other
           payment details are entered on their pages and are never received or stored by us. Their handling of your data is
           governed by their own privacy policies.
         </p>
@@ -64,7 +64,7 @@ export default function Privacy() {
         <UL>
           <li>hosting and delivery of the website and API (Vercel and Render);</li>
           <li>our database (Supabase / PostgreSQL);</li>
-          <li>payment processing (Stripe and Razorpay).</li>
+          <li>payment processing (Razorpay and, where offered, Stripe).</li>
         </UL>
         <p>
           To discover subdomains, we send the domain you submit to public Certificate Transparency search services (such as

@@ -32,9 +32,13 @@ With `ENV` unset the payment modal shows a "simulate payment" button; it does no
    events `checkout.session.completed` + `checkout.session.async_payment_succeeded` -> signing secret -> `STRIPE_WEBHOOK_SECRET`.
 6. **Razorpay** (India, INR): live keys -> `RAZORPAY_KEY_ID/SECRET`. Webhook `https://<render-url>/api/webhooks/razorpay`,
    events `payment.captured` + `order.paid`, set a secret -> `RAZORPAY_WEBHOOK_SECRET`. Order auto-capture must be on.
+   **Dollar payments without Stripe:** activate *International Payments* in the Razorpay dashboard, then set
+   `RAZORPAY_INTERNATIONAL=true` on Render. The $ option then charges USD through Razorpay. Leave it unset until
+   Razorpay confirms activation, otherwise dollar checkouts will fail (the app shows a clear message and the buyer can pay in INR).
 7. **Smoke test with real money**: scan a domain you own, pay the lowest-friction way, confirm unlock + both downloads. Refund yourself.
 
-Both providers require Terms, Privacy and Refund pages on the site before live activation - not included here.
+Both providers require Terms, Privacy and Refund pages on the site before live activation: they are at `/terms`, `/privacy`
+and `/refund`. Set the `NEXT_PUBLIC_COMPANY_*` / `NEXT_PUBLIC_CONTACT_EMAIL` env vars on Vercel first (see `frontend/.env.example`).
 
 ## Behaviour worth knowing
 - The paywall is enforced **server-side**: locked subdomains are masked in the API response, downloads return 402 until paid.

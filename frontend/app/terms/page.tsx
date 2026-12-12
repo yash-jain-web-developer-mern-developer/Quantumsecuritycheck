@@ -42,7 +42,7 @@ export default function Terms() {
           does not renew. Plans described as &ldquo;coming soon&rdquo; are not offered and cannot be purchased.
         </p>
         <p>
-          Prices are shown in INR (processed by Razorpay) or USD (processed by Stripe) and may change for future
+          Prices are shown in INR or USD and are processed by Razorpay or Stripe, and may change for future
           purchases; the price shown at checkout is the price you pay. Taxes, where applicable, are your responsibility
           unless shown at checkout. Payments are handled entirely by our payment providers; we do not receive or store your
           card or bank details.
