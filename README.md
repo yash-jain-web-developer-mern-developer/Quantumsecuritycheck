@@ -1,4 +1,4 @@
-# PQC Readiness Scanner
+# PQReady - Post-Quantum Readiness Scanner
 
 Self-serve SaaS: scan a domain (+ subdomains from Certificate Transparency) for quantum-vulnerable TLS,
 score it A-F, and sell a CycloneDX 1.6 CBOM + executive PDF.

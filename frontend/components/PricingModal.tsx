@@ -53,7 +53,7 @@ export default function PricingModal({
         if (!(await loadRazorpay())) throw new Error("Could not load Razorpay. Check your connection / ad-blocker.");
         const rzp = new window.Razorpay({
           key: r.key_id, order_id: r.order_id, amount: r.amount, currency: r.currency,
-          name: "PQC Readiness Scanner", description: r.description,
+          name: "PQReady", description: r.description,
           theme: { color: "#7c6cff" },
           handler: async (resp: any) => {
             try {

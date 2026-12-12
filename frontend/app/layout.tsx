@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "PQC Readiness Scanner - Post-Quantum Cryptography & CBOM",
+  title: "PQReady - Post-Quantum Readiness Scanner & CBOM",
   description:
     "Scan your domains for quantum-vulnerable encryption, get an A-F quantum readiness grade, and export a CycloneDX CBOM.",
 };
@@ -14,8 +14,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="font-sans antialiased">
         <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
           <Link href="/" className="flex items-center gap-2 text-lg font-bold">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-accent text-white">Q</span>
-            PQC Readiness Scanner
+            <span className="grid h-8 w-8 place-items-center rounded-lg bg-accent text-[13px] font-extrabold text-white">PQ</span>
+            PQReady
           </Link>
           <nav className="flex gap-6 text-sm text-slate-300">
             <Link href="/#sample" className="hover:text-white">Sample report</Link>

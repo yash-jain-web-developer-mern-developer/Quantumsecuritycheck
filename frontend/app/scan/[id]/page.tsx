@@ -8,6 +8,7 @@ import EndpointTable from "@/components/EndpointTable";
 import RemediationDrawer from "@/components/RemediationDrawer";
 import PricingModal from "@/components/PricingModal";
 import { defaultCurrency, type Currency } from "@/components/PlanCards";
+import { LEGAL } from "@/lib/legal";
 
 const VERDICT: Record<string, string> = {
   A: "Excellent - quantum-ready.",
@@ -26,6 +27,7 @@ export default function ScanPage() {
   const [drawer, setDrawer] = useState(false);
   const [cur, setCur] = useState<Currency>("usd");
   const [confirming, setConfirming] = useState(false);
+  const [stalled, setStalled] = useState(false);
   const timer = useRef<any>(null);
 
   const load = useCallback(async () => {
@@ -71,12 +73,15 @@ export default function ScanPage() {
   // after a payment: poll until the webhook/verify flips `unlocked`
   const pollUntilUnlocked = useCallback(async () => {
     setConfirming(true);
+    setStalled(false);
+    let ok = false;
     for (let i = 0; i < 40; i++) {
       const s = await load();
-      if (s?.unlocked) break;
+      if (s?.unlocked) { ok = true; break; }
       await new Promise((r) => setTimeout(r, 1500));
     }
     setConfirming(false);
+    setStalled(!ok);
   }, [load]);
 
   const onPaid = () => { setModal(false); pollUntilUnlocked(); };
@@ -133,8 +138,17 @@ export default function ScanPage() {
   return (
     <main className="mx-auto max-w-6xl px-5 pb-16">
       {confirming && <div className="mb-4 rounded-xl border border-accent/50 bg-accent/10 px-4 py-3 text-sm">Confirming your payment… this usually takes a few seconds.</div>}
+      {stalled && !unlocked && !confirming && (
+        <div className="mb-4 rounded-xl border border-yellow-500/40 bg-yellow-500/10 px-4 py-3 text-sm text-yellow-100" role="status">
+          We haven&apos;t received confirmation of your payment yet. Bank confirmations can take a few minutes: refresh this page
+          shortly. If it still isn&apos;t unlocked, contact{" "}
+          {LEGAL.email ? <a className="underline" href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> : "support"} with this page&apos;s link
+          and your payment receipt, and we&apos;ll sort it out or refund you.
+        </div>
+      )}
       {unlocked && !confirming && <div className="mb-4 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">✓ Full report unlocked. Bookmark this page — it&apos;s your report link.</div>}
 
+      <Link href="/" className="mb-3 inline-block text-sm text-slate-400 hover:text-white">← Scan another domain</Link>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-3xl font-extrabold">{r.domain}</h1>

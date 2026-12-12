@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import LegalPage, { Section, UL, ContactLine } from "@/components/LegalPage";
 import { LEGAL } from "@/lib/legal";
 
-export const metadata: Metadata = { title: "Terms of Service - PQC Readiness Scanner" };
+export const metadata: Metadata = { title: "Terms of Service - PQReady" };
 
 export default function Terms() {
   return (

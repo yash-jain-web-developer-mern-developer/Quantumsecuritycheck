@@ -15,7 +15,7 @@ from .pipeline import run_scan
 from .report_pdf import build_pdf
 from .security import InvalidDomain, RateLimiter, normalize_domain
 
-app = FastAPI(title="PQC Readiness Scanner API", docs_url=None if config.IS_PROD else "/docs", redoc_url=None)
+app = FastAPI(title="PQReady API", docs_url=None if config.IS_PROD else "/docs", redoc_url=None)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[config.FRONTEND_URL, *config.CORS_EXTRA],

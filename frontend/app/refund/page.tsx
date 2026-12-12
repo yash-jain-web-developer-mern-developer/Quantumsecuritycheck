@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import LegalPage, { Section, UL, ContactLine } from "@/components/LegalPage";
 import { LEGAL } from "@/lib/legal";
 
-export const metadata: Metadata = { title: "Refund & Cancellation Policy - PQC Readiness Scanner" };
+export const metadata: Metadata = { title: "Refund & Cancellation Policy - PQReady" };
 
 export default function Refund() {
   return (

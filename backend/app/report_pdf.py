@@ -41,7 +41,7 @@ def _esc(s) -> str:
     return str(s if s is not None else "-").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-def build_pdf(result: dict, scan_id: str, brand: str = "PQC Readiness Scanner") -> bytes:
+def build_pdf(result: dict, scan_id: str, brand: str = "PQReady") -> bytes:
     st = _styles()
     s = result["summary"]
     domain = result["domain"]

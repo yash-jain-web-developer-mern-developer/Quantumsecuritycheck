@@ -158,7 +158,7 @@ def build_cbom(result: dict, scan_id: str) -> dict:
         "version": 1,
         "metadata": {
             "timestamp": result.get("scanned_at") or datetime.now(timezone.utc).isoformat(),
-            "tools": {"components": [{"type": "application", "name": "PQC Readiness Scanner", "version": "1.0.0"}]},
+            "tools": {"components": [{"type": "application", "name": "PQReady", "version": "1.0.0"}]},
             "component": {"type": "application", "bom-ref": "asset/domain", "name": domain},
             "properties": [
                 {"name": "quantum-readiness:grade", "value": str(s["grade"])},
