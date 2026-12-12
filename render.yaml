@@ -1,10 +1,12 @@
-# Render Blueprint. Use the Starter plan or higher: free instances sleep, which breaks in-flight scans.
+# Render Blueprint. Currently on the FREE plan for testing: free instances sleep after ~15 min idle
+# (first request then takes ~1 min) and a scan running during sleep can fail.
+# Switch to `plan: starter` (or higher) before launching to real users.
 services:
   - type: web
     name: pqc-scanner-api
     runtime: docker
     rootDir: backend
-    plan: starter
+    plan: free
     healthCheckPath: /api/health
     envVars:
       - { key: ENV, value: production }

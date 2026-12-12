@@ -23,7 +23,7 @@ With `ENV` unset the payment modal shows a "simulate payment" button; it does no
 ## Go live checklist
 1. **Push to GitHub** (this folder is not a git repo yet: `git init`, commit, push).
 2. **Supabase**: new project -> Settings -> Database -> copy the connection string -> `DATABASE_URL`. Tables are created on first boot.
-3. **Render**: New -> Blueprint -> pick the repo (uses `render.yaml`). Starter plan. Fill the env vars (see `backend/.env.example`).
+3. **Render**: New -> Blueprint -> pick the repo (uses `render.yaml`). `render.yaml` is on the **free** plan for testing (it sleeps when idle and can drop a running scan); change it to `plan: starter` before launching to real users. Fill the env vars (see `backend/.env.example`).
    The Docker build fails on purpose if the image's OpenSSL is older than 3.5.
    Keep **1 instance** (scan queue and rate limiter are in-process memory).
 4. **Vercel**: import repo, Root Directory = `frontend`, env `NEXT_PUBLIC_API_URL=<your Render URL>`.
